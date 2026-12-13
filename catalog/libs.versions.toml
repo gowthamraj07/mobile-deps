@@ -14,7 +14,7 @@
 
 [versions]
 # ---- Toolchain (verified) ----
-agp = "8.13.2"
+agp = "9.5.3"                 # Gen D: needs Gradle >= 9.6.0; app + KMP must be separate modules
 kotlin = "2.3.21"
 ksp = "2.3.10"                 # KSP2, tracks Kotlin 2.3.x
 compileSdk = "36"
@@ -64,11 +64,13 @@ robolectric = "4.15.1"        # @Config(sdk=35) — tops out at SDK 35 shadows
 
 # ---- Quality / publishing (verified) ----
 detekt = "1.23.8"
-playPublisher = "3.13.0"      # last 3.x; 4.0 drops AGP < 9
+playPublisher = "4.1.2"       # 4.x for AGP 9 (3.x reads BaseAppModuleExtension, removed in AGP 9)
 
 # ---- Verified on Gen C (Kotlin 2.3.21) 2026-07-25 — see KNOWN-GOOD.md ----
 # Library artifacts build green on Gen C (iOS klib + Android). The google-services /
 # firebase-crashlytics Gradle plugins below were NOT build-tested (need config; AGP-bound).
+# Gen D (2026-12-13): googleServices 4.4.2 + firebaseCrashlyticsPlugin 3.0.3 apply and
+# build on AGP 9.5.3 in a shipping app (DriveSmart :androidApp).
 ktor = "3.1.3"
 coil3 = "3.2.0"
 kotest = "5.9.1"
