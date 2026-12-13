@@ -2,7 +2,7 @@
 
 Verified toolchain sets for Compose Multiplatform apps. Each **generation** is a
 set of versions that were confirmed to build and ship *together*. The shared
-catalog (`catalog/libs.versions.toml`) tracks **Gen C**, the current baseline.
+catalog (`catalog/libs.versions.toml`) tracks **Gen D**, the current baseline.
 
 A version catalog pins numbers; it does **not** tell you that a given cluster
 was proven to work together. That's what this file is for — especially the
@@ -10,22 +10,41 @@ tight **Kotlin ↔ CMP ↔ KSP ↔ AGP** cluster, which must move in lockstep.
 
 ## Toolchain generations
 
-| | **Gen A** | **Gen B** | **Gen C (baseline)** |
-|---|---|---|---|
-| Status | superseded | superseded | **current** |
-| Verified by | app A | app B | apps C, D |
-| kotlin | `2.1.21` | `2.2.21` | **`2.3.21`** |
-| agp | `8.10.0` | `8.11.1` | **`8.13.2`** |
-| compose-multiplatform | `1.7.0` | `1.8.2` | **`1.11.1`** |
-| ksp | `2.1.21-2.0.1` | — | **`2.3.10`** |
-| compileSdk | `35` | `36` | **`36`** |
-| room | `2.7.1` | — | **`2.8.4`** |
-| koin | `4.0.0` | — | **`4.2.2`** |
-| coroutines | `1.10.2` | — | **`1.11.0`** |
-| arrow | `2.0.1` | — | **`2.2.2.1`** |
-| kotlinx-serialization | `1.8.0` | `1.8.1` | **`1.11.0`** |
-| kotlinx-datetime | `0.6.0` | — | **`0.8.0`** |
-| mockk | `1.14.2` | — | **`1.14.11`** |
+|  | **Gen A** | **Gen B** | **Gen C** | **Gen D (baseline)** |
+| --- | --- | --- | --- | --- |
+| Status | superseded | superseded | superseded (catalog `2026.07.25` still importable) | **current** (catalog `2026.12.13`) |
+| Verified by | app A | app B | apps C, D | app C (2026-12-13) |
+| kotlin | `2.1.21` | `2.2.21` | `2.3.21` | `2.3.21` |
+| agp | `8.10.0` | `8.11.1` | `8.13.2` | **`9.5.3`** |
+| compose-multiplatform | `1.7.0` | `1.8.2` | `1.11.1` | `1.11.1` |
+| ksp | `2.1.21-2.0.1` | — | `2.3.10` | `2.3.10` |
+| compileSdk | `35` | `36` | `36` | `36` |
+| room | `2.7.1` | — | `2.8.4` | `2.8.4` |
+| koin | `4.0.0` | — | `4.2.2` | `4.2.2` |
+| coroutines | `1.10.2` | — | `1.11.0` | `1.11.0` |
+| arrow | `2.0.1` | — | `2.2.2.1` | `2.2.2.1` |
+| kotlinx-serialization | `1.8.0` | `1.8.1` | `1.11.0` | `1.11.0` |
+| kotlinx-datetime | `0.6.0` | — | `0.8.0` | `0.8.0` |
+| mockk | `1.14.2` | — | `1.14.11` | `1.14.11` |
+| gradle | — | — | `8.14.x` | **`9.6.0`** (bridge from AGP 8: `9.5.1`) |
+
+### Gen D — what changed from Gen C (2026-12-13)
+
+Only the Android toolchain moved; every library pin is Gen C's.
+
+- **agp `9.5.3`** needs **Gradle ≥ 9.6.0**, and Gradle 9.6.0 cannot load any AGP 8.x —
+  step through **Gradle 9.5.1 on AGP 8.13.2** first.
+- **AGP 9 refuses `com.android.application` (or `.library`) next to
+  `kotlin.multiplatform` in one module.** `composeApp` becomes a KMP library on
+  `android-kotlin-multiplatform-library` (`kotlin { android { } }`: one variant, no
+  BuildConfig/build types/signing), and a new `:androidApp` holds the application.
+  Host tests become `testAndroidHostTest` (`src/androidHostTest`).
+- AGP 9 compiles Kotlin itself: drop `org.jetbrains.kotlin.android` from the app module.
+- **playPublisher `4.1.2`** — 3.x reads `BaseAppModuleExtension`, removed in AGP 9.
+- Gradle daemon `-XX:MaxMetaspaceSize=1g` (512m ran out in the PR-check mobile job).
+- Gradle 9 fails on an included project with no directory (Docker builds that copy a
+  subset of modules), and removed `Project.exec` (use `ExecOperations`).
+- Full migration: the `cmp-toolchain-upgrade` skill, `references/agp9.md`.
 
 ### Gen C — pinning notes (why these exact numbers)
 

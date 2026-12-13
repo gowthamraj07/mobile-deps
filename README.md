@@ -37,7 +37,7 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         create("libs") {
-            from("io.github.gowthamraj07:cmp-catalog:2026.07.0")
+            from("io.github.gowthamraj07:cmp-catalog:2026.12.13")   // Gen D: AGP 9 (see KNOWN-GOOD.md before bumping)
             // per-app overrides are still allowed after `from(...)`:
             // version("kotlin", "2.3.30")
         }
