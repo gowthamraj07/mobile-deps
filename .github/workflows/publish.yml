@@ -22,6 +22,10 @@ jobs:
         id: version
         run: echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
+      - name: Check the catalog
+        # A broken catalog published here breaks every app that bumps to it.
+        run: python3 -m unittest discover tests -v
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
